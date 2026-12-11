@@ -27,7 +27,7 @@ jobs:
           node-version: '22'
 
       - name: Függőségek telepítése
-        run: npm install
+        run: npm install --legacy-peer-deps
 
       - name: GitHub Pages beállítása
         id: pages
