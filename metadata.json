@@ -1,0 +1,6 @@
+{
+  "name": "Katebeauty",
+  "description": "Katebeauty — Szemöldök- és szempillakezelésekre specializálódott szépségstúdió. Precíz, természetes eredmények, árlista, előtte–utána galéria és időpontfoglalás.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
