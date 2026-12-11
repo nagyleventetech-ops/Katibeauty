@@ -19,12 +19,13 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Kód letöltése
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Node.js beállítása
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
+          package-manager-cache: false
 
       - name: Függőségek telepítése
         run: npm install --legacy-peer-deps
@@ -39,8 +40,6 @@ jobs:
       - name: Statikus frontend build
         env:
           VITE_BASE_PATH: ${{ steps.pages.outputs.base_path }}/
-          # Opcionális: ha a server.ts külön Node.js szerveren fut (pl. Render/Railway),
-          # add meg a repó Settings -> Secrets and variables -> Actions -> Variables alatt:
           VITE_API_BASE_URL: ${{ vars.VITE_API_BASE_URL }}
           VITE_CALENDLY_URL: ${{ vars.VITE_CALENDLY_URL }}
         run: npm run build
