@@ -1,4 +1,5 @@
 import { Instagram } from 'lucide-react';
+import { resolveAssetUrl } from '../api/client';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/siteConfig';
 import { ResilientImage } from './ResilientImage';
 
@@ -10,7 +11,7 @@ export function StudioAboutStrip() {
           <div className="lg:col-span-5">
             <div className="aspect-[4/3] rounded-xl overflow-hidden border border-[#E2D8CC] bg-[#EAE2D7]">
               <ResilientImage
-                src="/src/assets/images/studio_katebeauty_interior_1796860585944.jpg"
+                src={resolveAssetUrl('/src/assets/images/studio_katebeauty_interior_1796860585944.jpg')}
                 alt="A Katebeauty stúdió letisztult, meleg hangulatú belső tere"
                 className="w-full h-full object-cover"
               />

@@ -1,4 +1,5 @@
 import { ArrowRight, Instagram } from 'lucide-react';
+import { resolveAssetUrl } from '../api/client';
 import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from '../config/siteConfig';
 import { ResilientImage } from './ResilientImage';
 
@@ -57,7 +58,7 @@ export function HeroSection() {
           <div className="lg:col-span-6">
             <div className="h-full aspect-[4/3] lg:aspect-auto lg:min-h-[480px] rounded-xl overflow-hidden border border-[#E2D8CC] bg-[#EFE8DF]">
               <ResilientImage
-                src="/src/assets/images/hero_katebeauty_editorial_1796860584354.jpg"
+                src={resolveAssetUrl('/src/assets/images/hero_katebeauty_editorial_1796860584354.jpg')}
                 alt="Katebeauty természetes szemöldök-laminálás és szempilla lifting eredmény"
                 className="w-full h-full object-cover object-center"
               />

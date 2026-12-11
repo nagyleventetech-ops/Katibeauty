@@ -27,4 +27,5 @@ export interface PriceGroup {
 export interface PublicConfigResponse {
   calendlyUrl: string;
   usingDefaultCredentials: boolean;
+  backendAvailable?: boolean;
 }

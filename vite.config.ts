@@ -4,14 +4,26 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
+function resolveBasePath(): string {
+  const raw = process.env.VITE_BASE_PATH?.trim();
+  if (!raw) {
+    // Alapértelmezett relatív útvonal GitHub Pages-hez (bármilyen repónévvel működik).
+    // Ha fix repónevet szeretnél megadni (pl. '/katebeauty/'), cseréld le a './' értéket,
+    // vagy add meg a VITE_BASE_PATH környezeti változóban.
+    return './';
+  }
+  return raw.endsWith('/') ? raw : `${raw}/`;
+}
+
 export default defineConfig(() => {
   return {
+    base: resolveBasePath(),
     plugins: [
       react(),
       tailwindcss(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
-      // in production builds. Do not remove.
+      // in production builds. Also copies index.html to 404.html for GitHub Pages SPA routing.
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
@@ -24,6 +36,11 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          const indexHtml = path.resolve(distDir, 'index.html');
+          const notFoundHtml = path.resolve(distDir, '404.html');
+          if (fs.existsSync(indexHtml)) {
+            fs.copyFileSync(indexHtml, notFoundHtml);
           }
         },
       },

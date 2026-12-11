@@ -11,14 +11,16 @@ import { PricingSection } from './components/PricingSection';
 import { StudioAboutStrip } from './components/StudioAboutStrip';
 import type { GalleryItem } from './types/gallery';
 
-function isAdminPath(pathname: string): boolean {
-  const normalized = pathname.replace(/\/+$/, '');
-  return normalized === '/admin';
+function isAdminLocation(): boolean {
+  if (typeof window === 'undefined') return false;
+  const normalizedPath = window.location.pathname.replace(/\/+$/, '');
+  const hash = window.location.hash.replace(/\/+$/, '');
+  return normalizedPath.endsWith('/admin') || hash === '#/admin';
 }
 
 export default function App() {
   const [route, setRoute] = useState<'home' | 'admin'>(() =>
-    typeof window !== 'undefined' && isAdminPath(window.location.pathname) ? 'admin' : 'home',
+    isAdminLocation() ? 'admin' : 'home',
   );
 
   // Admin munkamenet kizárólag React memóriában tárolva
@@ -29,6 +31,7 @@ export default function App() {
   const [galleryError, setGalleryError] = useState<string | null>(null);
   const [calendlyUrl, setCalendlyUrl] = useState('');
   const [usingDefaultCredentialsHint, setUsingDefaultCredentialsHint] = useState(false);
+  const [backendAvailable, setBackendAvailable] = useState(true);
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   const loadGallery = useCallback(async () => {
@@ -50,21 +53,31 @@ export default function App() {
     void fetchPublicConfig().then((cfg) => {
       setCalendlyUrl(cfg.calendlyUrl);
       setUsingDefaultCredentialsHint(cfg.usingDefaultCredentials);
+      setBackendAvailable(cfg.backendAvailable !== false);
     });
   }, [loadGallery]);
 
   useEffect(() => {
-    const handlePopState = () => {
-      setRoute(isAdminPath(window.location.pathname) ? 'admin' : 'home');
+    const handleRouteChange = () => {
+      setRoute(isAdminLocation() ? 'admin' : 'home');
     };
-    window.addEventListener('popstate', handlePopState);
-    return () => window.removeEventListener('popstate', handlePopState);
+    window.addEventListener('popstate', handleRouteChange);
+    window.addEventListener('hashchange', handleRouteChange);
+    return () => {
+      window.removeEventListener('popstate', handleRouteChange);
+      window.removeEventListener('hashchange', handleRouteChange);
+    };
   }, []);
 
   const navigateTo = (target: 'home' | 'admin') => {
-    const targetPath = target === 'admin' ? '/admin' : '/';
-    if (window.location.pathname !== targetPath) {
-      window.history.pushState(null, '', targetPath);
+    if (target === 'admin') {
+      // Hash útvonal (#/admin) GitHub Pages alútvonalakon és helyi szerveren is hibátlanul működik
+      if (window.location.hash !== '#/admin') {
+        window.history.pushState(null, '', '#/admin');
+      }
+    } else {
+      const basePath = window.location.pathname.replace(/\/admin\/?$/, '') || '/';
+      window.history.pushState(null, '', basePath);
     }
     setRoute(target);
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
@@ -79,6 +92,7 @@ export default function App() {
         items={galleryItems}
         onItemsChanged={loadGallery}
         usingDefaultCredentialsHint={usingDefaultCredentialsHint}
+        backendAvailable={backendAvailable}
         onNavigateHome={() => navigateTo('home')}
       />
     );

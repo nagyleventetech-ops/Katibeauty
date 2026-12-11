@@ -35,6 +35,7 @@ interface AdminPageProps {
   items: GalleryItem[];
   onItemsChanged: () => Promise<void>;
   usingDefaultCredentialsHint: boolean;
+  backendAvailable: boolean;
   onNavigateHome: () => void;
 }
 
@@ -72,6 +73,7 @@ export function AdminPage({
   items,
   onItemsChanged,
   usingDefaultCredentialsHint,
+  backendAvailable,
   onNavigateHome,
 }: AdminPageProps) {
   // Bejelentkezés állapotok
@@ -251,7 +253,25 @@ export function AdminPage({
               </p>
             </div>
 
-            {usingDefaultCredentialsHint && (
+            {!backendAvailable && (
+              <div className="rounded-lg border border-[#E5D5BE] bg-[#FAF3E8] p-4 text-sm sm:text-xs leading-relaxed text-[#5C4938] flex gap-3">
+                <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#9A6B32]" aria-hidden="true" />
+                <div>
+                  <p className="font-medium text-[#3F3124]">
+                    Statikus tárhely (GitHub Pages) mód észlelve
+                  </p>
+                  <p className="mt-1">
+                    A nyilvános főoldal, az árlista és a bemutató galéria hibátlanul fut statikusan.
+                    A bejelentkezéshez és az új fotók feltöltéséhez/törléséhez futtasd a{' '}
+                    <code className="font-mono text-xs">server.ts</code> Node.js szervert (pl.
+                    Renderen vagy Railway-en), és add meg a címét a{' '}
+                    <code className="font-mono text-xs">VITE_API_BASE_URL</code> változóban.
+                  </p>
+                </div>
+              </div>
+            )}
+
+            {backendAvailable && usingDefaultCredentialsHint && (
               <div className="rounded-lg border border-[#E5D5BE] bg-[#FAF3E8] p-4 text-sm sm:text-xs leading-relaxed text-[#5C4938] flex gap-3">
                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-[#9A6B32]" aria-hidden="true" />
                 <div>
