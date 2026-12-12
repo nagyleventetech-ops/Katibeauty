@@ -4,20 +4,19 @@ import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
 
-function resolveBasePath(): string {
-  const raw = process.env.VITE_BASE_PATH?.trim();
-  if (!raw) {
-    // Alapértelmezett relatív útvonal GitHub Pages-hez (bármilyen repónévvel működik).
-    // Ha fix repónevet szeretnél megadni (pl. '/katebeauty/'), cseréld le a './' értéket,
-    // vagy add meg a VITE_BASE_PATH környezeti változóban.
-    return './';
-  }
-  return raw.endsWith('/') ? raw : `${raw}/`;
-}
+export default defineConfig(({command}) => {
+  const customBase = process.env.VITE_BASE_PATH?.trim();
+  const base = customBase
+    ? customBase.endsWith('/')
+      ? customBase
+      : `${customBase}/`
+    : command === 'build'
+      ? '/Katibeauty/'
+      : '/';
 
-export default defineConfig(() => {
   return {
-    base: resolveBasePath(),
+    // GitHub Pages alútvonal éles buildnél: '/Katibeauty/' (fejlesztésben '/')
+    base,
     plugins: [
       react(),
       tailwindcss(),
